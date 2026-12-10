@@ -1,0 +1,45 @@
+---
+description: Teste primeiro — funcionalidade deve passar no teste, nunca o contrário
+alwaysApply: true
+---
+
+# Test-First (obrigatório)
+
+**Nenhuma funcionalidade está pronta sem teste passando.** O teste define o comportamento esperado; a implementação se adapta ao teste — **nunca** o contrário.
+
+## Ordem de trabalho
+
+1. **Entender requisito** — consultar `.cursor/brain/` (escopo global)
+2. **Escrever o teste** — descreve o comportamento desejado (sucesso, erros, auth)
+3. **Rodar e ver falhar** — confirma que o teste valida algo ainda inexistente
+4. **Implementar** — código mínimo para o teste passar
+5. **Rodar suite completa** — `php vendor/bin/phpunit` (backend)
+6. **Sincronizar** — cérebro + docs (regra `sync-brain`)
+
+## Proibido
+
+```text
+❌ Finalizar tarefa com teste falhando ou sem teste
+❌ Alterar asserções do teste só para a implementação passar
+❌ Remover/weaken casos de teste (422, 401, 403) por conveniência
+❌ Implementar primeiro e "depois vejo se testo"
+```
+
+## Obrigatório
+
+```text
+✅ Teste expressa o contrato da funcionalidade (request → response)
+✅ Implementação ajustada até o teste passar
+✅ Se o requisito mudou, atualize o teste ANTES de mudar o código
+✅ Backend API: ver regra backend/api-tests.mdc (banco isolado)
+```
+
+## Definição de pronto
+
+Tarefa **só termina** quando:
+
+- [ ] Teste(s) novo(s)/atualizado(s) existem
+- [ ] `php vendor/bin/phpunit` → **OK**
+- [ ] Cérebro e docs sincronizados
+
+O teste é o **validador final** — não opinião, não "parece funcionar".

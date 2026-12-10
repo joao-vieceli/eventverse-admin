@@ -1,0 +1,26 @@
+---
+description: Convenções Laravel do EventVerse
+globs: backend/**/*
+alwaysApply: false
+---
+
+# Backend Laravel
+
+## Padrões do projeto
+
+- Rotas em `routes/api.php` (prefixo `/api` automático)
+- Validação inline nos controllers (sem FormRequest)
+- Lógica nos controllers (sem camada Service)
+- Auth: Sanctum Bearer token
+- Admin: middleware `admin` → `User::isAdmin()`
+
+## Ao adicionar endpoint
+
+1. Rota + controller em `app/Http/Controllers/Api/`
+2. Teste Feature
+3. Atualizar `.cursor/brain/registry/api-routes.yaml`
+4. Se o frontend consome: `frontend/src/api/client.ts` + registry
+
+## Models
+
+Ver `.cursor/brain/registry/models.yaml` para schema e relationships.

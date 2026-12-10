@@ -1,0 +1,44 @@
+---
+description: Validar banco Docker/dev após mudanças — nunca deixar login quebrado
+alwaysApply: true
+---
+
+# Validar banco de desenvolvimento
+
+O login falha quando o SQLite Docker fica vazio (`users=0`). **Após qualquer mudança** que toque backend, Docker, migrations, seeders ou compose — e **antes de encerrar** se o usuário pode precisar logar — valide o banco.
+
+## Obrigatório
+
+```bash
+docker compose exec -T backend php artisan eventverse:ensure-dev
+```
+
+Esperado: `OK — admin@eventverse.com / user@example.com (password)`.
+
+Se falhar ou `users=0`:
+
+```bash
+docker compose exec -T backend php artisan eventverse:ensure-dev --force-seed
+```
+
+## Proibido
+
+```text
+❌ migrate:fresh / db:wipe no volume Docker (apaga dados de dev)
+❌ Assumir que o seed do boot ainda está válido após rebuild
+❌ Entregar tarefa com login quebrado
+❌ Rodar seeders só nos testes e esquecer o SQLite em /data
+```
+
+## Contas canônicas
+
+| E-mail | Senha | Role |
+|--------|-------|------|
+| admin@eventverse.com | password | admin |
+| user@example.com | password | user |
+
+## Checklist de fim de tarefa (backend/Docker)
+
+- [ ] `eventverse:ensure-dev` → OK
+- [ ] Sem `migrate:fresh` no ambiente Docker
+- [ ] PHPUnit usa só `:memory:` (não o volume `/data`)

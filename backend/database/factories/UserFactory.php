@@ -1,0 +1,66 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Role;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
+/**
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ */
+class UserFactory extends Factory
+{
+    protected static ?string $password;
+
+    public function definition(): array
+    {
+        return [
+            'name' => fake()->name(),
+            'email' => fake()->unique()->safeEmail(),
+            'email_verified_at' => now(),
+            'password' => static::$password ??= Hash::make('password'),
+            'remember_token' => Str::random(10),
+        ];
+    }
+
+    public function google(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'password' => null,
+            'google_id' => fake()->unique()->numerify('google-##########'),
+            'avatar_url' => 'https://lh3.googleusercontent.com/avatar.jpg',
+            'email_verified_at' => now(),
+        ]);
+    }
+
+    public function unverified(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'email_verified_at' => null,
+        ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->afterCreating(function (\App\Models\User $user) {
+            $role = Role::where('slug', 'admin')->first();
+            if ($role) {
+                $user->roleRelation()->associate($role);
+                $user->save();
+            }
+        });
+    }
+
+    public function withRole(string $slug): static
+    {
+        return $this->afterCreating(function (\App\Models\User $user) use ($slug) {
+            $role = Role::where('slug', $slug)->first();
+            if ($role) {
+                $user->roleRelation()->associate($role);
+                $user->save();
+            }
+        });
+    }
+}

@@ -1,0 +1,30 @@
+# EventVerse Admin — rotas do frontend
+# Source: frontend/src/router/index.ts
+
+apps:
+  admin:
+    host: "admin.eventverse.com (dev: localhost:8001)"
+    root: frontend
+    router: frontend/src/router/index.ts
+    note: "Rotas na raiz do host (sem prefixo /admin). Sem registro público."
+    routes:
+      - { id: admin.login, path: /login, name: login, component: views/AuthView.vue, requires_auth: false }
+      - { id: admin.dashboard, path: /, name: admin-dashboard, component: views/admin/AdminDashboardView.vue, layout: views/admin/AdminLayout.vue, requires_admin: true }
+      - { id: admin.ev-eventos, path: /ev-eventos, name: admin-ev-eventos, component: views/admin/AdminEvEventosHubView.vue, requires_admin: true }
+      - { id: admin.ev-pocket, path: /ev-pocket, name: admin-ev-pocket, component: views/admin/AdminEvPocketHubView.vue, requires_admin: true, permission: pocket.access }
+      - { id: admin.events, path: /events, name: admin-events, component: views/admin/AdminEventsView.vue, requires_admin: true }
+      - { id: admin.events.new, path: /events/new, name: admin-event-new, component: views/AdminEventFormView.vue, requires_admin: true }
+      - { id: admin.events.edit, path: /events/:id/edit, name: admin-event-edit, component: views/AdminEventFormView.vue, requires_admin: true }
+      - { id: admin.events.manage, path: /events/:id, name: admin-event-manage, component: views/admin/AdminEventManageView.vue, requires_admin: true }
+      - { id: admin.users, path: /users, name: admin-users, component: views/admin/AdminUsersView.vue, requires_admin: true }
+      - { id: admin.users.edit, path: /users/:id/edit, name: admin-user-edit, component: views/admin/AdminUserFormView.vue, requires_admin: true }
+      - { id: admin.roles, path: /roles, name: admin-roles, component: views/admin/AdminRolesView.vue, requires_admin: true }
+      - { id: admin.roles.new, path: /roles/new, name: admin-role-new, component: views/admin/AdminRoleFormView.vue, requires_admin: true }
+      - { id: admin.roles.edit, path: /roles/:id/edit, name: admin-role-edit, component: views/admin/AdminRoleFormView.vue, requires_admin: true }
+      - { id: admin.purchases, path: /purchases, name: admin-purchases, redirect: admin-finance, requires_admin: true }
+      - { id: admin.finance, path: /finance, name: admin-finance, component: views/admin/AdminFinanceView.vue, requires_admin: true }
+      - { id: admin.events.finance, path: /events/:id/finance, name: admin-event-finance, component: views/admin/AdminFinanceView.vue, requires_admin: true }
+      - { id: admin.checkin, path: /check-in, name: admin-check-in, component: views/admin/AdminCheckInView.vue, requires_admin: true }
+
+stores:
+  - { id: admin-auth, app: admin, path: frontend/src/stores/auth.ts, token_key: eventverse_admin_token }

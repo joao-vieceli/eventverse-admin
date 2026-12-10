@@ -1,0 +1,66 @@
+version: 1
+project: eventverse-admin
+updated: "2026-12-09"
+product: admin
+origin: "Extraído do monólito eventverse. A loja está em eventverse-ecommerce."
+
+stack:
+  backend: laravel-12
+  frontend: vue-3
+  database: sqlite
+  frontend_analytics: microsoft-clarity (só frontend-site)
+  observability: clickstack-all-in-one (backend — HyperDX + ClickHouse + OTel; Laravel instrumentado via OpenTelemetry)
+  auth: sanctum-bearer
+
+entry_points:
+  brain: .cursor/brain/README.md
+  agents: AGENTS.md
+  api_routes_source: backend/routes/api.php
+  frontend_router_source: frontend/src/router/index.ts
+  api_client_source: frontend/src/api/client.ts
+
+counts:
+  frontend_apps: 1
+  frontend_routes: 17
+  models: 11
+  pinia_stores: 1
+  domain_tables: 13
+
+architecture:
+  decision: docs/ADR-003-repositorio-admin.md
+  app: frontend
+  api_context: admin
+  entry_points:
+    router: frontend/src/router/index.ts
+    client: frontend/src/api/client.ts
+
+registry:
+  api_routes: .cursor/brain/registry/api-routes.yaml
+  frontend_routes: .cursor/brain/registry/frontend-routes.yaml
+  api_client: .cursor/brain/registry/api-client.yaml
+  connections: .cursor/brain/registry/connections.yaml
+  models: .cursor/brain/registry/models.yaml
+  tests: .cursor/brain/registry/tests.yaml
+
+knowledge:
+  backend: .cursor/brain/knowledge/backend.md
+  frontend: .cursor/brain/knowledge/frontend.md
+  data: .cursor/brain/knowledge/data.md
+  flows: .cursor/brain/knowledge/flows.md
+  infra: .cursor/brain/knowledge/infra.md
+  files: .cursor/brain/knowledge/files.md
+
+connections:
+  matrix: .cursor/brain/connections/matrix.md
+  sync_checklist: .cursor/brain/connections/sync-checklist.md
+
+human_docs:
+  system: docs/SISTEMA.md
+  api: docs/API.md
+  readme: README.md
+
+cursor_rules:
+  core: .cursor/rules/core/
+  documentation: .cursor/rules/documentation/
+  backend: .cursor/rules/backend/
+  frontend: .cursor/rules/frontend/

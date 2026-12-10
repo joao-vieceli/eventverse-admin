@@ -1,0 +1,598 @@
+# EventVerse API Routes Registry
+# Source: backend/routes/api.php (prefix /api)
+
+routes:
+  - id: user.profile
+    method: GET
+    path: /user
+    middleware: [auth:sanctum]
+    handler: closure
+    controller: null
+    models: [User]
+
+  - id: auth.register
+    method: POST
+    path: /register
+    middleware: [throttle:6,1]
+    handler: AuthController@register
+    controller: Api/AuthController.php
+    models: [User]
+
+  - id: auth.login
+    method: POST
+    path: /login
+    middleware: [throttle:10,1]
+    handler: AuthController@login
+    controller: Api/AuthController.php
+    models: [User]
+
+  - id: auth.logout
+    method: POST
+    path: /logout
+    middleware: [auth:sanctum]
+    handler: AuthController@logout
+    controller: Api/AuthController.php
+    models: [User]
+
+  - id: events.index
+    method: GET
+    path: /events
+    middleware: []
+    handler: EventController@index
+    controller: Api/EventController.php
+    models: [Event, TicketType]
+    query_params: [category, upcoming, live]
+
+  - id: events.show
+    method: GET
+    path: /events/{slug}
+    middleware: []
+    handler: EventController@show
+    controller: Api/EventController.php
+    models: [Event, TicketType]
+    binding: slug
+
+  - id: checkout.store
+    method: POST
+    path: /checkout
+    middleware: [auth:sanctum]
+    handler: CheckoutController@store
+    controller: Api/CheckoutController.php
+    models: [Event, TicketType, Purchase, Ticket]
+
+  - id: checkout.confirm-payment
+    method: POST
+    path: /checkout/{id}/confirm-payment
+    middleware: [auth:sanctum]
+    handler: CheckoutController@confirmPayment
+    controller: Api/CheckoutController.php
+    models: [Purchase, Ticket, Event]
+    binding: id
+
+  - id: tickets.my
+    method: GET
+    path: /user/tickets
+    middleware: [auth:sanctum]
+    handler: TicketController@myTickets
+    controller: Api/TicketController.php
+    models: [User, Purchase, Ticket, TicketType, Event]
+
+  - id: purchases.my
+    method: GET
+    path: /user/purchases
+    middleware: [auth:sanctum]
+    handler: PurchaseController@myPurchases
+    controller: Api/PurchaseController.php
+    models: [User, Purchase, Event, Ticket]
+
+  - id: admin.events.index
+    method: GET
+    path: /admin/events
+    middleware: [auth:sanctum, admin]
+    handler: Admin/EventController@index
+    controller: Api/Admin/EventController.php
+    models: [Event, TicketType]
+    query_params: [category]
+
+  - id: admin.dashboard
+    method: GET
+    path: /admin/dashboard
+    middleware: [auth:sanctum, admin]
+    handler: Admin/DashboardController@show
+    controller: Api/Admin/DashboardController.php
+    models: [Event, User, Purchase, Ticket]
+
+  - id: admin.events.store
+    method: POST
+    path: /admin/events
+    middleware: [auth:sanctum, admin]
+    handler: Admin/EventController@store
+    controller: Api/Admin/EventController.php
+    models: [Event, TicketType]
+
+  - id: admin.events.show
+    method: GET
+    path: /admin/events/{id}
+    middleware: [auth:sanctum, admin]
+    handler: Admin/EventController@show
+    controller: Api/Admin/EventController.php
+    models: [Event, TicketType]
+    binding: id
+
+  - id: admin.events.manage
+    method: GET
+    path: /admin/events/{id}/manage
+    middleware: [auth:sanctum, admin]
+    handler: Admin/EventController@manage
+    controller: Api/Admin/EventController.php
+    models: [Event, TicketType, Purchase, Ticket, User]
+    binding: id
+
+  - id: admin.events.update
+    method: PUT
+    path: /admin/events/{id}
+    middleware: [auth:sanctum, admin]
+    handler: Admin/EventController@update
+    controller: Api/Admin/EventController.php
+    models: [Event, TicketType]
+    binding: id
+
+  - id: admin.events.destroy
+    method: DELETE
+    path: /admin/events/{id}
+    middleware: [auth:sanctum, admin]
+    handler: Admin/EventController@destroy
+    controller: Api/Admin/EventController.php
+    models: [Event, Purchase]
+    binding: id
+
+  - id: admin.users.index
+    method: GET
+    path: /admin/users
+    middleware: [auth:sanctum, admin]
+    handler: Admin/UserController@index
+    controller: Api/Admin/UserController.php
+    models: [User]
+
+  - id: admin.users.show
+    method: GET
+    path: /admin/users/{id}
+    middleware: [auth:sanctum, admin]
+    handler: Admin/UserController@show
+    controller: Api/Admin/UserController.php
+    models: [User, Role]
+    binding: id
+
+  - id: admin.users.update
+    method: PUT
+    path: /admin/users/{id}
+    middleware: [auth:sanctum, admin]
+    handler: Admin/UserController@update
+    controller: Api/Admin/UserController.php
+    models: [User, Role]
+    binding: id
+
+  - id: admin.purchases.index
+    method: GET
+    path: /admin/purchases
+    middleware: [auth:sanctum, admin]
+    handler: Admin/PurchaseController@index
+    controller: Api/Admin/PurchaseController.php
+    models: [Purchase, User, Event, Ticket]
+    query_params: [event_id, status]
+
+  - id: admin.purchases.show
+    method: GET
+    path: /admin/purchases/{id}
+    middleware: [auth:sanctum, admin]
+    handler: Admin/PurchaseController@show
+    controller: Api/Admin/PurchaseController.php
+    models: [Purchase, User, Event, Ticket]
+    binding: id
+
+  - id: admin.purchases.refund
+    method: POST
+    path: /admin/purchases/{id}/refund
+    middleware: [auth:sanctum, admin]
+    handler: Admin/PurchaseController@refund
+    controller: Api/Admin/PurchaseController.php
+    models: [Purchase, Ticket]
+    binding: id
+
+  - id: admin.finance.summary
+    method: GET
+    path: /admin/finance/summary
+    middleware: [auth:sanctum, admin]
+    handler: Admin/FinanceController@summary
+    controller: Api/Admin/FinanceController.php
+    models: [Purchase, Event]
+    query_params: [event_id, from, to]
+
+  - id: admin.finance.movements
+    method: GET
+    path: /admin/finance/movements
+    middleware: [auth:sanctum, admin]
+    handler: Admin/FinanceController@movements
+    controller: Api/Admin/FinanceController.php
+    models: [Purchase, User, Event, Ticket]
+    query_params: [event_id, from, to, status, payment_method]
+
+  - id: admin.finance.export
+    method: GET
+    path: /admin/finance/export
+    middleware: [auth:sanctum, admin]
+    handler: Admin/FinanceController@export
+    controller: Api/Admin/FinanceController.php
+    models: [Purchase, User, Event]
+    query_params: [event_id, from, to, status]
+
+  - id: admin.tickets.lookup
+    method: GET
+    path: /admin/tickets/lookup
+    middleware: [auth:sanctum, admin]
+    handler: Admin/TicketCheckInController@lookup
+    controller: Api/Admin/TicketCheckInController.php
+    models: [Ticket, TicketType, Event, Purchase]
+    query_params: [code]
+
+  - id: admin.tickets.checkin
+    method: POST
+    path: /admin/tickets/check-in
+    middleware: [auth:sanctum, admin]
+    handler: Admin/TicketCheckInController@checkIn
+    controller: Api/Admin/TicketCheckInController.php
+    models: [Ticket, TicketType, Event, Purchase]
+
+  - id: admin.roles.index
+    method: GET
+    path: /admin/roles
+    middleware: [auth:sanctum, admin]
+    handler: Admin/RoleController@index
+    controller: Api/Admin/RoleController.php
+    models: [Role, Permission]
+
+  - id: admin.roles.store
+    method: POST
+    path: /admin/roles
+    middleware: [auth:sanctum, admin]
+    handler: Admin/RoleController@store
+    controller: Api/Admin/RoleController.php
+    models: [Role, Permission]
+
+  - id: admin.roles.show
+    method: GET
+    path: /admin/roles/{id}
+    middleware: [auth:sanctum, admin]
+    handler: Admin/RoleController@show
+    controller: Api/Admin/RoleController.php
+    models: [Role, Permission]
+    binding: id
+
+  - id: admin.roles.update
+    method: PUT
+    path: /admin/roles/{id}
+    middleware: [auth:sanctum, admin]
+    handler: Admin/RoleController@update
+    controller: Api/Admin/RoleController.php
+    models: [Role, Permission]
+    binding: id
+
+  - id: admin.roles.destroy
+    method: DELETE
+    path: /admin/roles/{id}
+    middleware: [auth:sanctum, admin]
+    handler: Admin/RoleController@destroy
+    controller: Api/Admin/RoleController.php
+    models: [Role]
+    binding: id
+
+  - id: admin.permissions.index
+    method: GET
+    path: /admin/permissions
+    middleware: [auth:sanctum, admin]
+    handler: Admin/RoleController@permissions
+    controller: Api/Admin/RoleController.php
+    models: [Permission]
+
+  # --- Contextos separados (ADR-001) Â rotas canÃ´nicas ---
+  - id: site.auth.register
+    method: POST
+    path: /site/auth/register
+    middleware: [throttle:6,1]
+    handler: Site/AuthController@register
+    controller: Api/Site/AuthController.php
+    models: [User, Role]
+    note: "Registro pÃºblico do e-commerce; token site-auth (30d)"
+
+  - id: site.auth.login
+    method: POST
+    path: /site/auth/login
+    middleware: [throttle:10,1]
+    handler: Site/AuthController@login
+    controller: Api/Site/AuthController.php
+    models: [User]
+    note: "SÃ³ clientes (nÃ£o-admin); admin recebe 403"
+
+  - id: site.auth.logout
+    method: POST
+    path: /site/auth/logout
+    middleware: [auth:sanctum]
+    handler: Site/AuthController@logout
+    controller: Api/Site/AuthController.php
+
+  - id: site.user.update
+    method: PUT
+    path: /site/user
+    middleware: [auth:sanctum, token-context:site]
+    handler: Site/ProfileController@update
+    controller: Api/Site/ProfileController.php
+    models: [User]
+    note: "Minha conta: edita name/cpf/cep do próprio usuário; e-mail e role imutáveis"
+
+  - id: site.auth.google.redirect
+    method: GET
+    path: /site/auth/google/redirect
+    middleware: [throttle:10,1]
+    handler: Site/GoogleAuthController@redirect
+    controller: Api/Site/GoogleAuthController.php
+    models: [User]
+    note: "302 p/ Google (Socialite stateless); ?redirect=/path grava cookie google_oauth_return_to (10min)"
+
+  - id: site.auth.google.callback
+    method: GET
+    path: /site/auth/google/callback
+    middleware: [throttle:10,1]
+    handler: Site/GoogleAuthController@callback
+    controller: Api/Site/GoogleAuthController.php
+    models: [User, Role]
+    note: "Cria/vincula por google_id/e-mail verificado; admin rejeitado; 302 p/ frontend /auth/google/callback#token=site-auth"
+
+  - id: admin.auth.login
+    method: POST
+    path: /admin/auth/login
+    middleware: [throttle:10,1]
+    handler: Admin/AuthController@login
+    controller: Api/Admin/AuthController.php
+    models: [User]
+    note: "SÃ³ admin; token admin-auth (12h); sem registro (404)"
+
+  - id: admin.auth.logout
+    method: POST
+    path: /admin/auth/logout
+    middleware: [auth:sanctum]
+    handler: Admin/AuthController@logout
+    controller: Api/Admin/AuthController.php
+
+  - id: site.events.index
+    method: GET
+    path: /site/events
+    middleware: []
+    handler: EventController@index
+    controller: Api/EventController.php
+    models: [Event, TicketType]
+
+  - id: site.events.show
+    method: GET
+    path: /site/events/{slug}
+    middleware: []
+    handler: EventController@show
+    controller: Api/EventController.php
+    models: [Event, TicketType]
+    binding: slug
+
+  - id: site.user.profile
+    method: GET
+    path: /site/user
+    middleware: [auth:sanctum, token-context:site]
+    handler: closure
+    models: [User]
+
+  - id: site.checkout.store
+    method: POST
+    path: /site/checkout
+    middleware: [auth:sanctum, token-context:site]
+    handler: CheckoutController@store
+    controller: Api/CheckoutController.php
+    models: [Event, TicketType, Purchase, Ticket]
+
+  - id: site.checkout.confirm-payment
+    method: POST
+    path: /site/checkout/{id}/confirm-payment
+    middleware: [auth:sanctum, token-context:site]
+    handler: CheckoutController@confirmPayment
+    controller: Api/CheckoutController.php
+
+  - id: site.tickets.my
+    method: GET
+    path: /site/user/tickets
+    middleware: [auth:sanctum, token-context:site]
+    handler: TicketController@myTickets
+    controller: Api/TicketController.php
+
+  - id: site.purchases.my
+    method: GET
+    path: /site/user/purchases
+    middleware: [auth:sanctum, token-context:site]
+    handler: PurchaseController@myPurchases
+    controller: Api/PurchaseController.php
+
+  # --- Carrinho e-commerce persistido (Site) ---
+  - id: site.cart.show
+    method: GET
+    path: /site/cart
+    middleware: [auth:sanctum, token-context:site]
+    handler: Site/CartController@show
+    controller: Api/Site/CartController.php
+    models: [Cart, CartItem, TicketType, Event]
+    note: "Carrinho único por user_id (firstOrCreate); total recalculado do preço atual"
+
+  - id: site.cart.add-item
+    method: POST
+    path: /site/cart/items
+    middleware: [auth:sanctum, token-context:site]
+    handler: Site/CartController@addItem
+    controller: Api/Site/CartController.php
+    models: [Cart, CartItem, TicketType]
+    note: "Merge no mesmo ticket_type (teto 10 + estoque); titular por item; evento draft -> 422"
+
+  - id: site.cart.update-item
+    method: PATCH
+    path: /site/cart/items/{item}
+    middleware: [auth:sanctum, token-context:site]
+    handler: Site/CartController@updateItem
+    controller: Api/Site/CartController.php
+    models: [CartItem]
+    note: "Só item do próprio carrinho (senão 404)"
+
+  - id: site.cart.remove-item
+    method: DELETE
+    path: /site/cart/items/{item}
+    middleware: [auth:sanctum, token-context:site]
+    handler: Site/CartController@removeItem
+    controller: Api/Site/CartController.php
+    models: [CartItem]
+
+  - id: site.cart.clear
+    method: DELETE
+    path: /site/cart
+    middleware: [auth:sanctum, token-context:site]
+    handler: Site/CartController@clear
+    controller: Api/Site/CartController.php
+    models: [Cart, CartItem]
+
+  - id: site.cart.checkout
+    method: POST
+    path: /site/cart/checkout
+    middleware: [auth:sanctum, token-context:site]
+    handler: Site/CartController@checkout
+    controller: Api/Site/CartController.php
+    models: [Cart, CartItem, Purchase, Ticket, TicketType]
+    note: "Transação + lock; 1 Purchase multi-evento (event_id null), payment_method=pix forçado, pending; limpa carrinho; depois confirm-payment existente"
+
+legacy_aliases:
+  note: "Rotas sem contexto (/register, /login, /events, /checkout, /user/*, /admin/*) mantidas durante a migraÃ§Ã£o; clientes novos usam os namespaces site/admin."
+
+  # --- Contextos separados (ADR-001) Â rotas canÃ´nicas ---
+  - id: site.auth.register
+    method: POST
+    path: /site/auth/register
+    middleware: [throttle:6,1]
+    handler: Site/AuthController@register
+    controller: Api/Site/AuthController.php
+    models: [User, Role]
+    note: "Registro pÃºblico do e-commerce; token site-auth (30d)"
+
+  - id: site.auth.login
+    method: POST
+    path: /site/auth/login
+    middleware: [throttle:10,1]
+    handler: Site/AuthController@login
+    controller: Api/Site/AuthController.php
+    models: [User]
+    note: "SÃ³ clientes (nÃ£o-admin); admin recebe 403"
+
+  - id: site.auth.logout
+    method: POST
+    path: /site/auth/logout
+    middleware: [auth:sanctum]
+    handler: Site/AuthController@logout
+    controller: Api/Site/AuthController.php
+
+  - id: site.user.update
+    method: PUT
+    path: /site/user
+    middleware: [auth:sanctum, token-context:site]
+    handler: Site/ProfileController@update
+    controller: Api/Site/ProfileController.php
+    models: [User]
+    note: "Minha conta: edita name/cpf/cep do próprio usuário; e-mail e role imutáveis"
+
+  - id: site.auth.google.redirect
+    method: GET
+    path: /site/auth/google/redirect
+    middleware: [throttle:10,1]
+    handler: Site/GoogleAuthController@redirect
+    controller: Api/Site/GoogleAuthController.php
+    models: [User]
+    note: "302 p/ Google (Socialite stateless); ?redirect=/path grava cookie google_oauth_return_to (10min)"
+
+  - id: site.auth.google.callback
+    method: GET
+    path: /site/auth/google/callback
+    middleware: [throttle:10,1]
+    handler: Site/GoogleAuthController@callback
+    controller: Api/Site/GoogleAuthController.php
+    models: [User, Role]
+    note: "Cria/vincula por google_id/e-mail verificado; admin rejeitado; 302 p/ frontend /auth/google/callback#token=site-auth"
+
+  - id: admin.auth.login
+    method: POST
+    path: /admin/auth/login
+    middleware: [throttle:10,1]
+    handler: Admin/AuthController@login
+    controller: Api/Admin/AuthController.php
+    models: [User]
+    note: "SÃ³ admin; token admin-auth (12h); sem registro (404)"
+
+  - id: admin.auth.logout
+    method: POST
+    path: /admin/auth/logout
+    middleware: [auth:sanctum]
+    handler: Admin/AuthController@logout
+    controller: Api/Admin/AuthController.php
+
+  - id: site.events.index
+    method: GET
+    path: /site/events
+    middleware: []
+    handler: EventController@index
+    controller: Api/EventController.php
+    models: [Event, TicketType]
+
+  - id: site.events.show
+    method: GET
+    path: /site/events/{slug}
+    middleware: []
+    handler: EventController@show
+    controller: Api/EventController.php
+    models: [Event, TicketType]
+    binding: slug
+
+  - id: site.user.profile
+    method: GET
+    path: /site/user
+    middleware: [auth:sanctum, token-context:site]
+    handler: closure
+    models: [User]
+
+  - id: site.checkout.store
+    method: POST
+    path: /site/checkout
+    middleware: [auth:sanctum, token-context:site]
+    handler: CheckoutController@store
+    controller: Api/CheckoutController.php
+    models: [Event, TicketType, Purchase, Ticket]
+
+  - id: site.checkout.confirm-payment
+    method: POST
+    path: /site/checkout/{id}/confirm-payment
+    middleware: [auth:sanctum, token-context:site]
+    handler: CheckoutController@confirmPayment
+    controller: Api/CheckoutController.php
+
+  - id: site.tickets.my
+    method: GET
+    path: /site/user/tickets
+    middleware: [auth:sanctum, token-context:site]
+    handler: TicketController@myTickets
+    controller: Api/TicketController.php
+
+  - id: site.purchases.my
+    method: GET
+    path: /site/user/purchases
+    middleware: [auth:sanctum, token-context:site]
+    handler: PurchaseController@myPurchases
+    controller: Api/PurchaseController.php
+
+legacy_aliases:
+  note: "Rotas sem contexto (/register, /login, /events, /checkout, /user/*, /admin/*) mantidas durante a migraÃ§Ã£o; clientes novos usam os namespaces site/admin."

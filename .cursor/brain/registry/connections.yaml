@@ -1,0 +1,194 @@
+# EventVerse Features → Files Connection Registry
+
+features:
+  - id: catalog
+    name: Home / catálogo
+    frontend_route: home
+    view: views/HomeView.vue
+    store: auth
+    client: events.list
+    api_route: events.index
+    test: tests/Feature/Api/EventTest.php
+
+  - id: auth.login
+    name: Login
+    frontend_route: login
+    view: views/AuthView.vue
+    store: auth.login
+    client: auth.login
+    api_route: auth.login
+    test: tests/Feature/Api/AuthTest.php
+
+  - id: auth.register
+    name: Registro
+    frontend_route: register
+    view: views/AuthView.vue
+    store: auth.register
+    client: auth.register
+    api_route: auth.register
+    test: tests/Feature/Api/AuthTest.php
+
+  - id: auth.logout
+    name: Logout
+    views: [SiteNav, BottomNav, AdminLayout]
+    store: auth.logout
+    client: auth.logout
+    api_route: auth.logout
+    test: tests/Feature/Api/AuthTest.php
+
+  - id: auth.google
+    name: Login com Google (Site)
+    frontend_routes: [login, register, google-callback]
+    views: [AuthView, GoogleCallbackView]
+    store: auth.completeGoogleLogin
+    client: auth.googleRedirectUrl
+    api_routes: [site.auth.google.redirect, site.auth.google.callback]
+    test: tests/Feature/Api/GoogleAuthTest.php
+    note: "Socialite; cria/vincula por e-mail verificado; admin rejeitado; Admin sem login social"
+
+  - id: account.profile
+    name: Minha conta / perfil (Site)
+    frontend_route: profile
+    view: views/ProfileView.vue
+    nav: [SiteNav (Entrar/Criar conta ou avatar+dropdown), BottomNav (sheet Conta)]
+    store: auth.updateProfile
+    client: [auth.me, auth.updateProfile, purchases.my, tickets.my]
+    api_routes: [site.user.profile, site.user.update, site.purchases.my, site.tickets.my]
+    test: tests/Feature/Api/ProfileTest.php
+
+  - id: checkout
+    name: Compra de ingresso (legado direto, 1 evento)
+    frontend_route: checkout-event
+    view: views/CheckoutView.vue
+    store: auth
+    client: [events.get, checkout.create]
+    api_routes: [events.show, checkout.store]
+    test: tests/Feature/Api/CheckoutTest.php
+    note: "UI do Site não usa mais este fluxo para comprar — usa o carrinho; endpoint mantido"
+
+  - id: cart
+    name: Carrinho e-commerce persistido + checkout Pix (pedido único multi-evento)
+    frontend_routes: [cart, checkout, checkout-event]
+    views: [CartView, CartCheckoutView, CheckoutView]
+    store: cart (frontend-site/src/stores/cart.ts)
+    client: [cart.get, cart.addItem, cart.updateItem, cart.removeItem, cart.clear, cart.checkout, checkout.confirmPayment]
+    api_routes: [site.cart.show, site.cart.add-item, site.cart.update-item, site.cart.remove-item, site.cart.clear, site.cart.checkout, site.checkout.confirm-payment]
+    models: [Cart, CartItem, Purchase (event_id nullable), Ticket, TicketType]
+    test: tests/Feature/Api/CartTest.php
+    note: "Carrinho salvo no banco por user_id; titular por item; Pix fixo forçado no servidor; fechamento gera 1 Purchase pending (event_id null) e limpa o carrinho"
+
+  - id: my.tickets
+    name: Meus ingressos
+    frontend_route: tickets
+    view: views/TicketsView.vue
+    client: tickets.my
+    api_route: tickets.my
+    test: tests/Feature/Api/TicketTest.php
+
+  - id: tour.3d
+    name: Tour 3D Matterport
+    frontend_route: tour
+    view: views/TourParticipationView.vue
+    client: [events.get, purchases.my]
+    api_routes: [events.show, purchases.my]
+    test: tests/Feature/Api/PurchaseTest.php
+
+  - id: admin.dashboard
+    name: Admin dashboard
+    frontend_route: admin.dashboard
+    view: views/admin/AdminDashboardView.vue
+    client: admin.dashboard.get
+    api_route: admin.dashboard
+    test: tests/Feature/Api/Admin/DashboardTest.php
+    test: [Admin/EventTest, Admin/UserTest, Admin/PurchaseTest]
+
+  - id: admin.events.crud
+    name: Admin CRUD eventos
+    frontend_routes: [admin.events, admin.events.new, admin.events.edit]
+    views: [AdminEventsView, AdminEventFormView]
+    client: admin.events.*
+    api_routes: [admin.events.index, admin.events.store, admin.events.show, admin.events.update, admin.events.destroy]
+    test: tests/Feature/Api/Admin/EventTest.php
+
+  - id: admin.events.manage
+    name: Admin painel gerencial do evento
+    frontend_route: admin.events.manage
+    view: views/admin/AdminEventManageView.vue
+    client: admin.events.manage
+    api_route: admin.events.manage
+    test: tests/Feature/Api/Admin/EventManageTest.php
+
+  - id: admin.users
+    name: Admin listar usuários
+    frontend_route: admin.users
+    view: views/admin/AdminUsersView.vue
+    client: admin.users.list
+    api_route: admin.users.index
+    test: tests/Feature/Api/Admin/UserTest.php
+
+  - id: admin.purchases
+    name: Admin listar compras
+    frontend_route: admin.finance
+    view: views/admin/AdminFinanceView.vue
+    client: admin.purchases.list
+    api_route: admin.purchases.index
+    test: tests/Feature/Api/Admin/PurchaseTest.php
+
+  - id: admin.finance
+    name: Controle financeiro (plataforma e evento)
+    frontend_routes: [admin.finance, admin.events.finance]
+    view: views/admin/AdminFinanceView.vue
+    client: [admin.finance.summary, admin.finance.movements, admin.finance.export, admin.purchases.get, admin.purchases.refund]
+    api_routes: [admin.finance.summary, admin.finance.movements, admin.finance.export, admin.purchases.show, admin.purchases.refund]
+    test: tests/Feature/Api/Admin/FinanceTest.php
+
+  - id: admin.checkin
+    name: Admin check-in de ingressos
+    frontend_route: admin.checkin
+    view: views/admin/AdminCheckInView.vue
+    client: [admin.tickets.lookup, admin.tickets.checkIn]
+    api_routes: [admin.tickets.lookup, admin.tickets.checkin]
+    test: tests/Feature/Api/Admin/TicketCheckInTest.php
+
+  - id: contexts.site-admin
+    name: Separação de contextos Site x Admin (ADR-001)
+    frontend_apps: [frontend-site, frontend-admin]
+    shared_package: null  # nada compartilhado; cópias locais em cada projeto
+    site_client: frontend-site/src/api/client.ts
+    admin_client: frontend-admin/src/api/client.ts
+    api_routes: [site.auth.register, site.auth.login, admin.auth.login, site.events.index, site.checkout.store]
+    test: tests/Feature/Api/ContextAuthTest.php
+
+  - id: observability.site-clarity
+    name: Mapa de calor e sessões do Site (Microsoft Clarity)
+    frontend: frontend-site/src/analytics/clarity.ts (initClarity no main.ts)
+    env: CLARITY_SITE_PROJECT_ID (.env da raiz) -> VITE_CLARITY_PROJECT_ID
+    external: clarity.microsoft.com (mapa de calor, replay, dead/rage clicks)
+
+  - id: observability.backend-clickstack
+    name: Observabilidade do backend (ClickStack/HyperDX)
+    infra: servico clickstack no docker-compose (UI :8080, OTLP :4317/:4318)
+    backend_env: [OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_SERVICE_NAME, OTEL_PHP_AUTOLOAD_ENABLED, LOG_STACK]
+    status: instrumentado (auto-laravel traces + canal de log otel); prova via exporter console; destino ClickStack na VPS
+
+
+middleware:
+  sanctum:
+    alias: auth:sanctum
+    file: laravel/sanctum
+  admin:
+    alias: admin
+    file: app/Http/Middleware/EnsureUserIsAdmin.php
+    check: User.isAdmin()
+  token_context:
+    alias: token-context
+    file: app/Http/Middleware/EnsureTokenContext.php
+    check: token name site-auth (site) x admin-auth/auth (admin)
+
+known_gaps:
+  - id: fetchUser-unused
+    description: auth.fetchUser() never called from views
+  - id: payment-gateway
+    description: confirm-payment simula gateway; sem PIX/cartão real ainda
+  - id: finance-partial-refund
+    description: reembolso parcial ainda não implementado (só total)

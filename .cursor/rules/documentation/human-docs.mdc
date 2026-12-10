@@ -1,0 +1,29 @@
+---
+description: Manter documentação humana sincronizada
+alwaysApply: true
+---
+
+# Documentação Humana
+
+Docs para humanos ficam em `docs/` e `README.md` — **separadas do cérebro** (`.cursor/brain/`).
+
+## Arquivos
+
+| Arquivo | Conteúdo |
+|---------|----------|
+| `docs/SISTEMA.md` | Visão geral, arquitetura |
+| `docs/API.md` | Referência de endpoints |
+| `README.md` | Setup, testes, contas dev |
+
+## Quando atualizar
+
+- Endpoint novo/alterado → `docs/API.md`
+- Arquitetura/modelo → `docs/SISTEMA.md`
+- Setup/Docker → `README.md`
+
+## Cérebro vs docs
+
+- **`.cursor/brain/`** → contexto para agentes (registry YAML + knowledge)
+- **`docs/`** → documentação legível para humanos
+
+Ambos devem refletir o código atual. Após mudança, atualize cérebro E docs humanas quando aplicável.

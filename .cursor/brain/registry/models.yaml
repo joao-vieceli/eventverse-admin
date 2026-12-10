@@ -1,0 +1,116 @@
+# EventVerse Models Registry
+# Source: backend/app/Models/
+
+models:
+  User:
+    file: app/Models/User.php
+    table: users
+    fillable: [name, email, password, google_id, avatar_url, cpf, cep, role_id]
+    columns_extra: { google_id: "nullable unique (login Google)", avatar_url: nullable, password: "nullable (contas só-Google)" }
+    relationships:
+      belongsTo: [Role]
+      hasMany: [Purchase]
+      hasOne: [Cart]
+    methods: [isAdmin, hasPermission, cartOrCreate]
+    accessors: [role_slug]
+    traits: [HasApiTokens, HasFactory, Notifiable]
+    factory: database/factories/UserFactory.php
+    factory_states: [admin, withRole, unverified, google]
+
+  Role:
+    file: app/Models/Role.php
+    table: roles
+    fillable: [name, slug, description, is_system]
+    relationships:
+      belongsToMany: [Permission]
+      hasMany: [User]
+    methods: [hasPermission]
+    traits: [HasFactory]
+
+  Permission:
+    file: app/Models/Permission.php
+    table: permissions
+    fillable: [name, slug, group]
+    relationships:
+      belongsToMany: [Role]
+
+  Event:
+    file: app/Models/Event.php
+    table: events
+    fillable: [name, slug, description, category, starts_at, ends_at, capacity, image_url, matterport_url, is_live, status]
+    relationships:
+      hasMany: [TicketType, Purchase]
+    scopes: [published, upcoming]
+    route_binding_public: slug
+    route_binding_admin: id
+    factory: database/factories/EventFactory.php
+    factory_states: [published, live, draft]
+
+  TicketType:
+    file: app/Models/TicketType.php
+    table: ticket_types
+    fillable: [event_id, name, description, price, quantity_available]
+    relationships:
+      belongsTo: [Event]
+      hasMany: [Ticket]
+    accessors: [sold_count, available]
+    factory: database/factories/TicketTypeFactory.php
+
+  Purchase:
+    file: app/Models/Purchase.php
+    table: purchases
+    fillable: [user_id, event_id, total_amount, payment_method, status, paid_at, refunded_at, refund_reason]
+    columns_extra: { event_id: "nullable desde 2026_10_22_000002 — pedidos do carrinho são multi-evento (null); legados têm evento único" }
+    relationships:
+      belongsTo: [User, Event]
+      hasMany: [Ticket]
+    methods: [distinctEvents]
+    factory: database/factories/PurchaseFactory.php
+    factory_states: [pending, refunded]
+
+  Cart:
+    file: app/Models/Cart.php
+    table: carts
+    fillable: [user_id]
+    columns_extra: { user_id: "unique — 1 carrinho por conta" }
+    relationships:
+      belongsTo: [User]
+      hasMany: [CartItem]
+    factory: database/factories/CartFactory.php
+
+  CartItem:
+    file: app/Models/CartItem.php
+    table: cart_items
+    fillable: [cart_id, ticket_type_id, quantity, holder_name, holder_email, holder_cpf]
+    columns_extra: { unique: "(cart_id, ticket_type_id)", quantity: "1-10 por item", holder_cpf: nullable }
+    relationships:
+      belongsTo: [Cart, TicketType]
+    factory: database/factories/CartItemFactory.php
+    note: "Titular por item; sem reserva de estoque (revalidado no checkout)"
+
+  Ticket:
+    file: app/Models/Ticket.php
+    table: tickets
+    fillable: [purchase_id, ticket_type_id, holder_name, holder_email, holder_cpf, code, used_at, cancelled_at]
+    relationships:
+      belongsTo: [Purchase, TicketType]
+      hasOneThrough: [Event]
+    factory: database/factories/TicketFactory.php
+
+enums:
+  roles.slug: [admin, user, organizador, moderador]
+  events.category: [show, corporativo, conferencia]
+  events.status: [draft, published, live, ended]
+  purchases.status: [pending, paid, refunded]
+  purchases.payment_method: [pix, card]
+
+seeder:
+  class: EventVerseSeeder
+  file: database/seeders/EventVerseSeeder.php
+  accounts:
+    - email: admin@eventverse.com
+      password: password
+      role: admin
+    - email: user@example.com
+      password: password
+      role: user

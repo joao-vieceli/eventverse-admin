@@ -1,0 +1,66 @@
+# EventVerse API Client Registry (ADR-001 — um client por app sobre cópias locais de cada projeto)
+# Sources: frontend-site/src/api/client.ts · frontend-admin/src/api/client.ts
+# Base HTTP: frontend-site/src/api/http.ts e frontend-admin/src/api/http.ts (cópias independentes) (createApiClient)
+
+http_factory_per_project:
+  export: createApiClient({ tokenKey, userKey, baseUrl? })  # src/api/http.ts — cópia independente em cada projeto
+  base_url: "VITE_API_URL || /api"
+  auth_header: "Authorization: Bearer {token}"
+
+apps:
+  site:
+    client: frontend-site/src/api/client.ts
+    token_storage: localStorage.eventverse_site_token
+    methods:
+      - { export: auth.register, http: POST, path: /site/auth/register, api_route_id: site.auth.register }
+      - { export: auth.login, http: POST, path: /site/auth/login, api_route_id: site.auth.login }
+      - { export: auth.logout, http: POST, path: /site/auth/logout, api_route_id: site.auth.logout }
+      - { export: auth.googleRedirectUrl, http: GET, path: /site/auth/google/redirect, api_route_id: site.auth.google.redirect, note: "navegação browser (não fetch); store.completeGoogleLogin consome o callback" }
+      - { export: auth.me, http: GET, path: /site/user, api_route_id: site.user.profile }
+      - { export: auth.updateProfile, http: PUT, path: /site/user, api_route_id: site.user.update }
+      - { export: events.list, http: GET, path: /site/events, api_route_id: site.events.index, params: [category, upcoming, live] }
+      - { export: events.get, http: GET, path: /site/events/{slug}, api_route_id: site.events.show }
+      - { export: checkout.create, http: POST, path: /site/checkout, api_route_id: site.checkout.store }
+      - { export: checkout.confirmPayment, http: POST, path: "/site/checkout/{id}/confirm-payment", api_route_id: site.checkout.confirm-payment }
+      - { export: cart.get, http: GET, path: /site/cart, api_route_id: site.cart.show }
+      - { export: cart.addItem, http: POST, path: /site/cart/items, api_route_id: site.cart.add-item }
+      - { export: cart.updateItem, http: PATCH, path: "/site/cart/items/{itemId}", api_route_id: site.cart.update-item }
+      - { export: cart.removeItem, http: DELETE, path: "/site/cart/items/{itemId}", api_route_id: site.cart.remove-item }
+      - { export: cart.clear, http: DELETE, path: /site/cart, api_route_id: site.cart.clear }
+      - { export: cart.checkout, http: POST, path: /site/cart/checkout, api_route_id: site.cart.checkout, note: "Pedido único multi-evento, Pix fixo" }
+      - { export: tickets.my, http: GET, path: /site/user/tickets, api_route_id: site.tickets.my }
+      - { export: purchases.my, http: GET, path: /site/user/purchases, api_route_id: site.purchases.my }
+  admin:
+    client: frontend-admin/src/api/client.ts
+    token_storage: localStorage.eventverse_admin_token
+    methods:
+      - { export: auth.login, http: POST, path: /admin/auth/login, api_route_id: admin.auth.login }
+      - { export: auth.logout, http: POST, path: /admin/auth/logout, api_route_id: admin.auth.logout }
+      - { export: admin.dashboard.get, http: GET, path: /admin/dashboard, api_route_id: admin.dashboard }
+      - { export: admin.events.list, http: GET, path: /admin/events, api_route_id: admin.events.index }
+      - { export: admin.events.get, http: GET, path: /admin/events/{id}, api_route_id: admin.events.show }
+      - { export: admin.events.manage, http: GET, path: /admin/events/{id}/manage, api_route_id: admin.events.manage }
+      - { export: admin.events.create, http: POST, path: /admin/events, api_route_id: admin.events.store }
+      - { export: admin.events.update, http: PUT, path: /admin/events/{id}, api_route_id: admin.events.update }
+      - { export: admin.events.delete, http: DELETE, path: /admin/events/{id}, api_route_id: admin.events.destroy }
+      - { export: admin.users.list, http: GET, path: /admin/users, api_route_id: admin.users.index }
+      - { export: admin.users.get, http: GET, path: /admin/users/{id}, api_route_id: admin.users.show }
+      - { export: admin.users.update, http: PUT, path: /admin/users/{id}, api_route_id: admin.users.update }
+      - { export: admin.purchases.list, http: GET, path: /admin/purchases, api_route_id: admin.purchases.index, params: [event_id, status] }
+      - { export: admin.purchases.get, http: GET, path: /admin/purchases/{id}, api_route_id: admin.purchases.show }
+      - { export: admin.purchases.refund, http: POST, path: /admin/purchases/{id}/refund, api_route_id: admin.purchases.refund }
+      - { export: admin.finance.summary, http: GET, path: /admin/finance/summary, api_route_id: admin.finance.summary, params: [event_id, from, to] }
+      - { export: admin.finance.movements, http: GET, path: /admin/finance/movements, api_route_id: admin.finance.movements, params: [event_id, from, to, status, payment_method] }
+      - { export: admin.finance.export, http: GET, path: /admin/finance/export, api_route_id: admin.finance.export, params: [event_id, from, to, status] }
+      - { export: admin.tickets.lookup, http: GET, path: /admin/tickets/lookup, api_route_id: admin.tickets.lookup, params: [code] }
+      - { export: admin.tickets.checkIn, http: POST, path: /admin/tickets/check-in, api_route_id: admin.tickets.checkin }
+      - { export: admin.roles.list, http: GET, path: /admin/roles, api_route_id: admin.roles.index }
+      - { export: admin.roles.get, http: GET, path: /admin/roles/{id}, api_route_id: admin.roles.show }
+      - { export: admin.roles.create, http: POST, path: /admin/roles, api_route_id: admin.roles.store }
+      - { export: admin.roles.update, http: PUT, path: /admin/roles/{id}, api_route_id: admin.roles.update }
+      - { export: admin.roles.delete, http: DELETE, path: /admin/roles/{id}, api_route_id: admin.roles.destroy }
+      - { export: admin.permissions.list, http: GET, path: /admin/permissions, api_route_id: admin.permissions.index }
+
+types:
+  shared: [User, Event, TicketType, Ticket, CheckoutBody, PurchaseResponse, Cart, CartItem, AddCartItemBody]
+  admin_only: [AdminUser, AdminUserBody, AdminPurchase, AdminPurchaseDetail, AdminFinanceSummary, AdminEventCreateBody, AdminEventUpdateBody, AdminRole, AdminRoleBody, AdminPermission, AdminDashboardMetrics, AdminEventManage]

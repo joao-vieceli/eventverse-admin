@@ -1,0 +1,93 @@
+# EventVerse Tests Registry
+
+config:
+  framework: phpunit-11
+  phpunit_xml: backend/phpunit.xml
+  database: sqlite-memory
+  base_class: tests/TestCase.php
+  trait: RefreshDatabase
+  command: cd backend && php vendor/bin/phpunit
+
+suites:
+  - path: tests/Feature/Api/ContextAuthTest.php
+    covers: [site.auth.register, site.auth.login, admin.auth.login, site.events.index, token-context]
+    tests_count: 9
+
+  - path: tests/Feature/Api/GoogleAuthTest.php
+    covers: [site.auth.google.redirect, site.auth.google.callback]
+    tests_count: 8
+
+  - path: tests/Feature/Api/ProfileTest.php
+    covers: [site.user.update, site.user.profile]
+    tests_count: 6
+
+  - path: tests/Feature/Api/AuthTest.php
+    covers: [auth.register, auth.login, auth.logout, user.profile]
+    tests_count: 8
+
+  - path: tests/Feature/Api/EventTest.php
+    covers: [events.index, events.show]
+    tests_count: 7
+
+  - path: tests/Feature/Api/CheckoutTest.php
+    covers: [checkout.store, checkout.confirm-payment]
+    tests_count: 8
+
+  - path: tests/Feature/Api/CartTest.php
+    covers: [site.cart.show, site.cart.add-item, site.cart.update-item, site.cart.remove-item, site.cart.clear, site.cart.checkout, site.checkout.confirm-payment, site.tickets.my, site.purchases.my, admin.purchases.index]
+    tests_count: 12
+
+  - path: tests/Feature/Api/TicketTest.php
+    covers: [tickets.my]
+    tests_count: 3
+
+  - path: tests/Feature/Api/PurchaseTest.php
+    covers: [purchases.my]
+    tests_count: 3
+
+  - path: tests/Feature/Api/Admin/EventTest.php
+    covers: [admin.events.index, admin.events.store, admin.events.show, admin.events.update, admin.events.destroy]
+    tests_count: 10
+
+  - path: tests/Feature/Api/Admin/EventManageTest.php
+    covers: [admin.events.manage]
+    tests_count: 4
+
+  - path: tests/Feature/Api/Admin/UserTest.php
+    covers: [admin.users.index, admin.users.show, admin.users.update]
+    tests_count: 7
+
+  - path: tests/Feature/Api/Admin/PurchaseTest.php
+    covers: [admin.purchases.index]
+    tests_count: 4
+
+  - path: tests/Feature/Api/Admin/FinanceTest.php
+    covers: [admin.finance.summary, admin.finance.movements, admin.finance.export, admin.purchases.show, admin.purchases.refund]
+    tests_count: 10
+
+  - path: tests/Feature/Api/Admin/TicketCheckInTest.php
+    covers: [admin.tickets.lookup, admin.tickets.checkin]
+    tests_count: 9
+
+  - path: tests/Feature/Api/Admin/DashboardTest.php
+    covers: [admin.dashboard]
+    tests_count: 3
+
+  - path: tests/Feature/Api/Admin/RoleTest.php
+    covers: [admin.roles.index, admin.roles.store, admin.roles.show, admin.roles.update, admin.roles.destroy, admin.permissions.index]
+    tests_count: 11
+
+  - path: tests/Feature/Api/Admin/PocketPermissionTest.php
+    covers: [auth.login, user.profile, admin.roles.store]
+    tests_count: 6
+
+  - path: tests/Feature/EnsureDevDatabaseTest.php
+    covers: [eventverse.ensure-dev]
+    tests_count: 2
+
+total_tests: 130
+
+rules:
+  - never use dev database (database/database.sqlite)
+  - use factories, not production seeders
+  - cover success, validation 422, auth 401/403

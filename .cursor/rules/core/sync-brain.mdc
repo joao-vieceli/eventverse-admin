@@ -1,0 +1,22 @@
+---
+description: Sincronizar cérebro após mudanças no código
+alwaysApply: true
+---
+
+# Sincronizar o Cérebro
+
+Após alterar código, atualize **`.cursor/brain/`** na mesma sessão.
+
+Checklist completo: `.cursor/brain/connections/sync-checklist.md`
+
+## Mínimo por tipo
+
+| Mudança | Registry | Knowledge |
+|---------|----------|-----------|
+| Rota API | `api-routes.yaml`, `connections.yaml` | `backend.md`, `matrix.md` |
+| Rota UI | `frontend-routes.yaml`, `connections.yaml` | `frontend.md`, `matrix.md` |
+| Model | `models.yaml` | `data.md` |
+| client.ts | `api-client.yaml`, `connections.yaml` | `frontend.md`, `matrix.md` |
+| Teste | `tests.yaml` | — |
+
+Docs humanas: `docs/API.md`, `docs/SISTEMA.md`, `README.md`

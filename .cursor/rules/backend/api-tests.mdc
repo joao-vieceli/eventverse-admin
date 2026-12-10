@@ -1,0 +1,63 @@
+---
+description: Testes da API — TDD, banco isolado, Feature tests
+globs: backend/**/*
+alwaysApply: false
+---
+
+# Testes da API (TDD)
+
+Seguir **`core/test-first.mdc`**: teste antes da implementação.
+
+## Fluxo TDD (API)
+
+1. **Teste Feature** em `tests/Feature/Api/` (ou `Admin/`)
+2. Rodar → deve **falhar** (red)
+3. Implementar rota/controller/model
+4. Rodar → deve **passar** (green)
+5. Refatorar se necessário — **sem quebrar testes**
+
+## Banco isolado (obrigatório)
+
+- SQLite `:memory:` em `phpunit.xml`
+- **Nunca** `database/database.sqlite` ou banco Docker
+- `RefreshDatabase` + **factories**, nunca seeders de dev
+
+## O teste define o contrato
+
+Escreva asserções para o comportamento **esperado pelo requisito**:
+
+- Status HTTP correto
+- Shape do JSON (`assertJsonPath`, `assertJsonStructure`)
+- Regras de negócio (422 indisponível, 403 admin, etc.)
+- Side effects (`assertDatabaseHas`, `assertDatabaseCount`)
+
+Se a implementação não passa, **corrija a implementação**. Só altere o teste se o **requisito** mudou.
+
+## Cobertura mínima por endpoint
+
+| Cenário | Obrigatório |
+|---------|-------------|
+| Sucesso | Sim |
+| Validação inválida | 422 quando aplicável |
+| Não autenticado | 401 quando `auth:sanctum` |
+| Sem permissão | 403 em rotas admin |
+
+## Ao concluir
+
+1. Atualizar `.cursor/brain/registry/tests.yaml`
+2. `cd backend && php vendor/bin/phpunit` → **OK**
+
+## Helpers
+
+- `Sanctum::actingAs($user)`
+- `User::factory()->admin()->create()`
+- `Event::factory()->published()->create()`
+
+## Estrutura
+
+```
+tests/Feature/Api/
+  AuthTest.php, EventTest.php, CheckoutTest.php
+  TicketTest.php, PurchaseTest.php
+  Admin/EventTest.php, UserTest.php, PurchaseTest.php
+```

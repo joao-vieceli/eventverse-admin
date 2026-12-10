@@ -1,0 +1,48 @@
+---
+description: Pensar como dev sênior — escopo global e arquitetura otimizada
+alwaysApply: true
+---
+
+# Arquitetura e Escopo Global
+
+Aja como **desenvolvedor sênior**: toda solução deve fortalecer o **sistema inteiro**, não só o arquivo ou bug em questão.
+
+## Antes de implementar
+
+1. Consulte `.cursor/brain/` — entenda impacto em frontend, API, dados e testes
+2. Pergunte: *isso escala? outras features precisarão do mesmo padrão?*
+3. Prefira a solução **reutilizável e consistente** à correção rápida local
+
+## Princípios
+
+- **Consistência** — siga padrões já existentes (client.ts, controllers, factories, testes)
+- **Single source of truth** — evite duplicar lógica entre camadas; centralize onde faz sentido
+- **Impacto cruzado** — mudança em model/API exige client, testes, registry e docs
+- **Performance consciente** — eager loading, índices, queries N+1, payloads enxutos
+- **Manutenibilidade** — código legível > cleverness; abstrações só quando há repetição real
+
+## Evitar
+
+```text
+❌ Patch só no controller sem teste e sem atualizar client.ts
+❌ Lógica duplicada em 3 views quando um composable/store resolve
+❌ Novo padrão de auth/validação só para uma rota
+❌ Migration/model sem pensar em relationships e factories
+```
+
+## Preferir
+
+```text
+✅ Solução que outras features podem reutilizar
+✅ Contrato API claro + tipos no client.ts + teste Feature
+✅ Refatoração mínima alinhada à arquitetura existente
+✅ Otimização onde há gargalo real, não prematura
+```
+
+## Escopo EventVerse
+
+Monorepo: `backend/` + `frontend/` + `.cursor/brain/`. Toda feature nova deve fechar o ciclo:
+
+**rota API → controller → model → client.ts → view → teste → registry**
+
+Se a tarefa pede algo local, ainda avalie se o **desenho correto** é mais amplo — e proponha/implemente assim quando for claramente superior.

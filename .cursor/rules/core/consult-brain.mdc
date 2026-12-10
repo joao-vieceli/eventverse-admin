@@ -1,0 +1,25 @@
+---
+description: Consultar o cérebro antes de agir
+alwaysApply: true
+---
+
+# Consultar o Cérebro
+
+Antes de implementar, debugar ou responder sobre o EventVerse:
+
+1. **`.cursor/brain/manifest.yaml`** — índice e contagens
+2. **`.cursor/brain/registry/`** — YAML estruturado da tarefa
+3. **`.cursor/brain/knowledge/`** — contexto profundo
+
+## Por tipo de tarefa
+
+| Tarefa | Registry | Knowledge |
+|--------|----------|-----------|
+| Entender feature | `connections.yaml` | `flows.md` + `connections/matrix.md` |
+| Backend/API | `api-routes.yaml` | `backend.md` + `data.md` |
+| Frontend | `frontend-routes.yaml`, `api-client.yaml` | `frontend.md` |
+| Dados/schema | `models.yaml` | `data.md` |
+| Docker/setup | — | `infra.md` |
+| Achar arquivo | — | `files.md` |
+
+Entrada: `.cursor/brain/README.md`
