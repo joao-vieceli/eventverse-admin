@@ -3,11 +3,20 @@
  * Tudo leva ao Authverse; `return_to` é a URL de volta após o SSO (fase OIDC).
  */
 
-const DEFAULT_AUTHVERSE_URL = 'http://auth.localhost:8000'
+const DEV_AUTHVERSE_URL = 'http://auth.localhost:8000'
+
+function authverseUrlFromHost(): string {
+  const host = window.location.hostname
+  if (host === 'localhost' || host.endsWith('.localhost')) {
+    return DEV_AUTHVERSE_URL
+  }
+  const domain = host.replace(/^(www|admin|ambience|auth)\./, '')
+  return `https://auth.${domain}`
+}
 
 export function authverseBaseUrl(): string {
   const raw = import.meta.env.VITE_AUTHVERSE_URL as string | undefined
-  return (raw?.trim() || DEFAULT_AUTHVERSE_URL).replace(/\/$/, '')
+  return (raw?.trim() || authverseUrlFromHost()).replace(/\/$/, '')
 }
 
 function absoluteReturnTo(pathOrUrl?: string | null): string {
