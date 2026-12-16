@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 import BrandLogo from '@/components/BrandLogo.vue'
 import Icon from '@/components/Icon.vue'
+import { goToAuthverseLogin } from '../../config/authverse'
 
 const route = useRoute()
 const router = useRouter()
@@ -110,7 +111,7 @@ const siteUrl = import.meta.env.VITE_SITE_URL || 'http://localhost:8000'
 
 function logout() {
   auth.logout()
-  router.push('/login')
+  goToAuthverseLogin('/')
 }
 </script>
 

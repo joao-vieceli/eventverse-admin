@@ -55,6 +55,7 @@ services:
     command: sh -c "npm install --legacy-peer-deps && npm run dev -- --host 0.0.0.0 --port 5174"
     environment:
       VITE_API_PROXY: http://backend:8000
+      VITE_AUTHVERSE_URL: ${AUTHVERSE_URL:-http://auth.localhost:8000}
       VITE_SITE_URL: ${SITE_URL:-http://localhost:8000}
     volumes:
       - ../frontend:/app

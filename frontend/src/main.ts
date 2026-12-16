@@ -4,6 +4,7 @@ import App from './App.vue'
 import router from './router'
 import { setUnauthorizedHandler } from './api/client'
 import { useAuthStore } from './stores/auth'
+import { goToAuthverseLogin } from './config/authverse'
 import './assets/style.css'
 import './assets/eventverse.css'
 
@@ -15,9 +16,7 @@ app.use(router)
 setUnauthorizedHandler(() => {
   const auth = useAuthStore(pinia)
   auth.clearAuth()
-  if (router.currentRoute.value.name !== 'login') {
-    router.push({ name: 'login', query: { redirect: router.currentRoute.value.fullPath } })
-  }
+  goToAuthverseLogin(router.currentRoute.value.fullPath)
 })
 
 const auth = useAuthStore(pinia)
