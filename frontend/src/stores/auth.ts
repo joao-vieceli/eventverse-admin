@@ -55,6 +55,18 @@ export const useAuthStore = defineStore('admin-auth', () => {
     throw res
   }
 
+  async function completeTokenLogin(newToken: string) {
+    token.value = newToken
+    localStorage.setItem(api.TOKEN_KEY, newToken)
+    try {
+      await fetchUser()
+      if (!user.value) throw new Error('Falha ao carregar usuário.')
+    } catch (e) {
+      clearAuth()
+      throw e
+    }
+  }
+
   async function logout() {
     try {
       await api.auth.logout()
@@ -63,5 +75,5 @@ export const useAuthStore = defineStore('admin-auth', () => {
     }
   }
 
-  return { token, user, isLoggedIn, isAdmin, hasPermission, setAuth, clearAuth, fetchUser, login, logout }
+  return { token, user, isLoggedIn, isAdmin, hasPermission, setAuth, clearAuth, fetchUser, login, completeTokenLogin, logout }
 })

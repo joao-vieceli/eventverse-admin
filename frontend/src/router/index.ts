@@ -6,6 +6,7 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/login', name: 'login', component: () => import('../views/AuthRedirectView.vue'), meta: { title: 'Entrar — Admin' } },
+    { path: '/auth/callback', name: 'auth-callback', component: () => import('../views/AuthCallbackView.vue'), meta: { title: 'Entrando — Admin' } },
     {
       path: '/',
       component: () => import('../views/admin/AdminLayout.vue'),
