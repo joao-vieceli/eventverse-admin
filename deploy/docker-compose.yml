@@ -12,8 +12,12 @@ x-backend: &backend
     context: ../backend
   image: eventverse-admin-backend:local
   environment: &backend-env
-    DB_CONNECTION: sqlite
-    DB_DATABASE: /data/database.sqlite
+    DB_CONNECTION: ${DB_CONNECTION:-sqlite}
+    DB_HOST: ${DB_HOST:-}
+    DB_PORT: ${DB_PORT:-5432}
+    DB_DATABASE: ${DB_DATABASE:-/data/database.sqlite}
+    DB_USERNAME: ${DB_USERNAME:-}
+    DB_PASSWORD: ${DB_PASSWORD:-}
     APP_URL: ${APP_URL:-http://localhost:8001}
     ADMIN_URL: ${ADMIN_URL:-http://localhost:8001}
     SITE_URL: ${SITE_URL:-http://localhost:8000}

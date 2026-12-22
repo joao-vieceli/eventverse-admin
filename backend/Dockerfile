@@ -5,8 +5,9 @@ RUN apt-get update && apt-get install -y \
     unzip \
     libzip-dev \
     libsqlite3-dev \
+    libpq-dev \
     $PHPIZE_DEPS \
-    && docker-php-ext-install pdo_sqlite zip bcmath \
+    && docker-php-ext-install pdo_sqlite pdo_pgsql zip bcmath \
     && pecl install opentelemetry \
     && docker-php-ext-enable opentelemetry \
     && rm -rf /var/lib/apt/lists/*

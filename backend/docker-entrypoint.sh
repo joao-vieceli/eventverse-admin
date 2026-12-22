@@ -11,8 +11,10 @@ if [ ! -f .env ]; then
     php artisan key:generate --force
 fi
 
-mkdir -p "$(dirname "${DB_DATABASE:-/app/database/database.sqlite}")"
-touch "${DB_DATABASE:-/app/database/database.sqlite}"
+if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
+    mkdir -p "$(dirname "${DB_DATABASE:-/app/database/database.sqlite}")"
+    touch "${DB_DATABASE:-/app/database/database.sqlite}"
+fi
 
 LOCK_HASH="$(md5sum composer.lock | awk '{print $1}')"
 STAMP="vendor/.composer-lock-hash"
